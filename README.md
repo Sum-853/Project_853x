@@ -1,9 +1,10 @@
 # Project_853x
 
-A customizable search start page hosted on Cloudflare Workers. It supports Google
-Custom Search web/image results, daily verses, custom backgrounds and ambient
-audio, typography controls, and an expandable music drawer that imports songs
-from ZIP archives.
+A focused search start page hosted on Cloudflare Workers. It supports Google
+Custom Search web/image results, personal bookmarks, a looping YouTube video
+background, browser-generated bird calls, cricket, and wind sounds, plus a FIP
+Jazz stream. The page uses Century Gothic
+when available on the device.
 
 ## Run locally
 
@@ -27,10 +28,9 @@ Run `npm run deploy` after setting both secrets for the target Cloudflare
 environment. Register `https://<your-worker-domain>/?q=%s` as the browser's
 search engine URL to use it from the address bar.
 
-## Personalization and music
+## Bookmarks and sound
 
-Open **Customize** to change the background, overlay, font, accent, and ambient
-audio. Remote media URLs and appearance settings are saved in the current
-browser. Uploaded backgrounds and music are stored in that browser's IndexedDB.
-The music drawer accepts ZIP archives containing common audio formats; archives
-are unpacked locally in the browser.
+Add and remove bookmarks below the search bar; they are saved in the current
+browser. Open **Sound settings** to mix soft bird calls, crickets, wind, and the
+Relaxed Sense Jazz stream. Ambient sounds are generated locally; FIP Jazz
+playback requires an internet connection.

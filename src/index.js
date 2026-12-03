@@ -4,13 +4,11 @@ const html = String.raw`<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11131a">
-  <title>Stillpoint — Search</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <title>The Workplace (by sum)</title>
   <style>
     :root {
       color-scheme: dark;
-      --font-main: Inter, ui-sans-serif, system-ui, sans-serif;
+      --font-main: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
       --accent: #c6a9ff;
       --shade: 0.38;
       font-family: var(--font-main);
@@ -23,11 +21,13 @@ const html = String.raw`<!doctype html>
     button, input, select { font: inherit; }
     button { color: inherit; }
     #backdrop, #shade { position: fixed; inset: 0; pointer-events: none; }
-    #backdrop { z-index: -2; background: radial-gradient(ellipse at 50% 30%, #52536b 0, #222431 42%, #11131a 100%); background-size: cover; background-position: center; }
+    #backdrop { z-index: -2; background: linear-gradient(#11131a20, #11131a55), url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2400&q=85"), radial-gradient(ellipse at 50% 30%, #52536b 0, #222431 42%, #11131a 100%); background-size: cover; background-position: center; }
     #backdrop video, #backdrop img { width: 100%; height: 100%; object-fit: cover; }
+    #backdrop iframe { position: absolute; top: 50%; left: 50%; width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); transform: translate(-50%, -50%); border: 0; pointer-events: none; }
     #shade { z-index: -1; background: rgba(5, 7, 12, var(--shade)); transition: background .2s ease; }
     .topbar { position: absolute; z-index: 3; top: 22px; left: 28px; right: 28px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 650; letter-spacing: .03em; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 650; letter-spacing: .03em; font-size: .82rem; }
+    .brand-byline { color: #ffffffa6; font-size: .68rem; font-weight: 400; letter-spacing: .05em; }
     .brand-mark { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: #14131a; background: var(--accent); font-size: 15px; }
     .top-actions { display: flex; gap: 10px; align-items: center; }
     .quiet-button, .icon-button { border: 1px solid #ffffff26; background: #10111770; backdrop-filter: blur(14px); border-radius: 999px; padding: 10px 15px; cursor: pointer; transition: background .2s, border-color .2s; }
@@ -45,16 +45,19 @@ const html = String.raw`<!doctype html>
     .search-input::placeholder { color: #ffffff8a; }
     .search-submit { flex: 0 0 auto; border: 0; border-radius: 12px; color: #17131e; background: var(--accent); padding: 11px 18px; font-size: .9rem; font-weight: 650; cursor: pointer; }
     .search-submit:hover { filter: brightness(1.08); }
-    .verse { width: min(590px, 100%); margin: 28px auto 0; text-align: center; color: #ffffffd6; transition: opacity .25s; }
-    .verse[hidden] { display: none; }
-    .verse.searched { position: fixed; z-index: 2; right: 24px; bottom: 20px; width: min(320px, calc(100vw - 120px)); margin: 0; padding: 12px 14px; border: 1px solid #ffffff24; border-radius: 14px; background: #11131aab; backdrop-filter: blur(16px); }
-    .verse.searched .verse-text { font-size: .82rem; line-height: 1.5; }
-    .verse.searched .verse-tools { display: block; margin: 4px 0 0; }
-    .verse-text { font-size: 1.02rem; line-height: 1.7; margin: 0 0 7px; text-shadow: 0 2px 14px #0007; }
-    .verse-ref { font-size: .8rem; color: var(--accent); letter-spacing: .04em; }
-    .verse-tools { display: inline-flex; gap: 5px; margin-left: 7px; vertical-align: middle; }
-    .verse-tools button { border: 0; background: transparent; opacity: .7; cursor: pointer; font-size: .76rem; padding: 4px; }
-    .verse-tools button:hover { opacity: 1; }
+    .bookmarks { width: min(680px, 100%); margin: 19px auto 0; }
+    .bookmark-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #ffffffc4; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; }
+    .bookmark-add { border: 1px solid #ffffff38; border-radius: 999px; background: #171922a6; color: #fff; padding: 7px 11px; font-size: .75rem; cursor: pointer; }
+    .bookmark-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .bookmark-item { display: flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #ffffff2d; border-radius: 11px; background: #171922a6; backdrop-filter: blur(14px); }
+    .bookmark-link { color: #fff; text-decoration: none; font-size: .82rem; }
+    .bookmark-link:hover { color: var(--accent); }
+    .bookmark-remove { border: 0; background: transparent; color: #ffffff9b; cursor: pointer; font-size: .9rem; padding: 0 2px; }
+    .bookmark-empty { color: #ffffff9b; font-size: .8rem; margin: 2px 0; }
+    .bookmark-form { display: flex; gap: 8px; margin-top: 10px; }
+    .bookmark-form[hidden] { display: none; }
+    .bookmark-form input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid #ffffff38; border-radius: 9px; color: #fff; background: #171922c9; outline: none; }
+    .bookmark-form button { border: 0; border-radius: 9px; background: var(--accent); color: #17131e; padding: 0 13px; font-size: .8rem; font-weight: 650; cursor: pointer; }
     .results { width: min(760px, 100%); margin: 48px auto 0; display: grid; gap: 12px; }
     .results:empty { display: none; }
     .result-card { display: flex; gap: 18px; align-items: flex-start; padding: 19px 21px; border: 1px solid #ffffff25; border-radius: 16px; background: #11131aaa; backdrop-filter: blur(18px); box-shadow: 0 8px 24px #0002; }
@@ -80,43 +83,12 @@ const html = String.raw`<!doctype html>
     .setting { border-top: 1px solid #ffffff19; padding: 18px 0; }
     .setting label, .setting-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .85rem; margin-bottom: 11px; }
     .setting small { display: block; color: #ffffff8c; font-size: .74rem; line-height: 1.5; margin-top: 7px; }
-    .setting input[type="text"], .setting input[type="url"], .setting select { width: 100%; padding: 10px 11px; color: #fff; border: 1px solid #ffffff28; border-radius: 9px; background: #ffffff10; outline: none; }
-    .setting select option { color: #111; }
     .setting input[type="range"] { width: 100%; accent-color: var(--accent); }
-    .setting input[type="color"] { width: 40px; height: 30px; border: 0; background: transparent; cursor: pointer; }
-    .setting input[type="file"] { width: 100%; color: #ffffffb8; font-size: .76rem; }
-    .setting-row { display: flex; gap: 8px; }
-    .setting-row button { white-space: nowrap; border: 1px solid #ffffff28; border-radius: 9px; background: #ffffff12; padding: 8px 10px; cursor: pointer; }
-    .setting-row input { min-width: 0; }
-    .music-dock { position: fixed; z-index: 6; right: 0; top: 50%; transform: translateY(-50%); width: 62px; height: 210px; overflow: hidden; border: 1px solid #ffffff2d; border-right: 0; border-radius: 20px 0 0 20px; background: #171922dc; backdrop-filter: blur(20px); box-shadow: 0 10px 45px #0004; transition: width .28s ease, height .28s ease; }
-    .music-dock.expanded { width: min(360px, calc(100vw - 24px)); height: min(570px, calc(100vh - 40px)); border-right: 1px solid #ffffff2d; border-radius: 20px 0 0 20px; }
-    .music-toggle { position: absolute; inset: 0 auto 0 0; width: 61px; border: 0; background: transparent; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; }
-    .music-dock.expanded .music-toggle { height: 60px; bottom: auto; }
-    .disc { display: grid; place-items: center; width: 37px; height: 37px; border: 1px solid #ffffff8a; border-radius: 50%; color: var(--accent); font-size: 1.2rem; animation: spin 8s linear infinite paused; }
-    .disc.playing { animation-play-state: running; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .music-label { writing-mode: vertical-rl; text-transform: uppercase; letter-spacing: .16em; font-size: .67rem; color: #ffffffc0; }
-    .music-dock.expanded .music-label { display: none; }
-    .music-content { display: none; padding: 19px 17px 18px 76px; height: 100%; overflow-y: auto; }
-    .music-dock.expanded .music-content { display: flex; flex-direction: column; }
-    .music-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 14px; }
-    .music-head h2 { font-size: 1rem; margin: 0; }
-    .music-head button { border: 0; background: transparent; cursor: pointer; color: #ffffffb8; font-size: .8rem; }
-    .now-playing { margin: 9px 0 14px; padding: 12px; border-radius: 12px; background: #ffffff0e; }
-    .now-playing strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .86rem; }
-    .now-playing span { display: block; margin-top: 4px; color: #ffffff84; font-size: .72rem; }
-    .music-controls { display: flex; align-items: center; gap: 9px; }
-    .music-controls button { border: 0; border-radius: 50%; width: 34px; height: 34px; background: #ffffff17; cursor: pointer; }
-    .music-controls input { flex: 1; min-width: 0; accent-color: var(--accent); }
-    .track-list { display: grid; gap: 6px; margin-top: 14px; overflow-y: auto; }
-    .track-row { display: flex; align-items: center; gap: 8px; border-radius: 9px; padding: 8px; background: #ffffff08; }
-    .track-play { border: 0; background: transparent; color: var(--accent); cursor: pointer; }
-    .track-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; }
-    .track-remove { border: 0; background: transparent; color: #ffffff80; cursor: pointer; }
-    .music-upload { display: grid; gap: 7px; margin-top: auto; padding-top: 15px; }
-    .music-upload label { cursor: pointer; text-align: center; border: 1px dashed #ffffff47; border-radius: 10px; padding: 11px; color: #ffffffc4; font-size: .78rem; }
-    .music-upload input { display: none; }
-    .music-message { color: #ffffff9f; font-size: .72rem; line-height: 1.45; margin: 8px 0 0; }
+    .sound-option { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px 12px; }
+    .sound-option label { margin: 0; }
+    .sound-option input[type="checkbox"] { accent-color: var(--accent); }
+    .sound-option input[type="range"] { grid-column: 1 / -1; }
+    .sound-status { color: #ffffff9f; font-size: .74rem; line-height: 1.5; margin: 0; }
     .searching { text-align: center; color: #ffffffbb; padding: 16px; }
     @media (max-width: 600px) {
       .topbar { top: 16px; left: 16px; right: 16px; }
@@ -124,27 +96,25 @@ const html = String.raw`<!doctype html>
       .stage.has-results { padding-top: 13vh; }
       .result-card { padding: 15px; }
       .result-image { width: 78px; }
-      .music-dock { height: 170px; }
       .footer-note { display: none; }
-      .verse.searched { right: 12px; bottom: 12px; width: min(250px, calc(100vw - 95px)); padding: 9px; }
-      .verse.searched .verse-text { font-size: .74rem; }
     }
   </style>
 </head>
 <body>
-  <div id="backdrop" aria-hidden="true"></div>
+  <div id="backdrop" aria-hidden="true">
+    <iframe src="https://www.youtube-nocookie.com/embed/SnUBb-FAlCY?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=SnUBb-FAlCY&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Background video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>
+  </div>
   <div id="shade" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="Stillpoint home"><span class="brand-mark">✳</span> stillpoint</a>
+    <a class="brand" href="/" aria-label="The Workplace by sum home"><span class="brand-mark">✳</span><span>The Workplace <span class="brand-byline">(by sum)</span></span></a>
     <div class="top-actions">
-      <button class="quiet-button" id="ambient-toggle" type="button" aria-label="Toggle ambient sound">♫ <span id="ambient-label">Sound off</span></button>
-      <button class="quiet-button" id="settings-open" type="button">Customize</button>
+      <button class="quiet-button" id="settings-open" type="button">Sound settings</button>
     </div>
   </header>
   <main class="stage" id="stage">
     <div class="welcome" id="welcome">
-      <p class="eyebrow" id="greeting">A little space to explore</p>
-      <h1>Find your stillpoint.</h1>
+      <p class="eyebrow">A little space to explore</p>
+      <h1>Make room to focus.</h1>
     </div>
     <div class="search-wrap">
       <form class="search-form" id="search-form">
@@ -156,115 +126,42 @@ const html = String.raw`<!doctype html>
         <button type="button" data-mode="web" aria-pressed="true">Web</button>
         <button type="button" data-mode="image" aria-pressed="false">Images</button>
       </nav>
+      <section class="bookmarks" aria-label="Bookmarks">
+        <div class="bookmark-heading"><span>Bookmarks</span><button class="bookmark-add" id="bookmark-add" type="button">＋ Add bookmark</button></div>
+        <div class="bookmark-list" id="bookmark-list"></div>
+        <form class="bookmark-form" id="bookmark-form" hidden>
+          <input id="bookmark-name" type="text" maxlength="40" placeholder="Name" aria-label="Bookmark name" required>
+          <input id="bookmark-url" type="url" placeholder="https://example.com" aria-label="Bookmark URL" required>
+          <button type="submit">Add</button>
+        </form>
+        <p class="bookmark-empty" id="bookmark-feedback" aria-live="polite"></p>
+      </section>
     </div>
-    <section class="verse" id="verse" aria-live="polite">
-      <p class="verse-text" id="verse-text"></p>
-      <span class="verse-ref" id="verse-ref"></span>
-      <span class="verse-tools">
-        <button type="button" id="verse-copy" aria-label="Copy verse">Copy</button>
-        <button type="button" id="verse-new" aria-label="Show another verse">New verse</button>
-      </span>
-    </section>
     <section class="results" id="results" aria-live="polite"></section>
   </main>
-  <div class="footer-note">Your page, your pace.</div>
+  <div class="footer-note"><a href="https://www.youtube.com/watch?v=SnUBb-FAlCY" target="_blank" rel="noopener noreferrer">Open background video on YouTube</a></div>
   <div class="drawer-scrim" id="scrim"></div>
-  <aside class="settings" id="settings" aria-label="Customize your page" aria-hidden="true">
-    <div class="panel-heading"><h2>Make it yours</h2><button class="close-button" id="settings-close" type="button" aria-label="Close settings">×</button></div>
-    <div class="setting">
-      <label for="font-choice">Typeface</label>
-      <select id="font-choice">
-        <option value="Inter">Inter — Modern</option><option value="Plus Jakarta Sans">Plus Jakarta Sans — Soft</option>
-        <option value="Merriweather">Merriweather — Editorial</option><option value="Playfair Display">Playfair Display — Classic</option>
-        <option value="JetBrains Mono">JetBrains Mono — Mono</option>
-      </select>
-    </div>
-    <div class="setting"><label for="font-size">Text size <span id="font-size-value">16px</span></label><input id="font-size" type="range" min="14" max="21" value="16"></div>
-    <div class="setting"><label for="accent-color">Accent color <input id="accent-color" type="color" value="#c6a9ff"></label></div>
-    <div class="setting"><label for="shade-range">Background dim <span id="shade-value">38%</span></label><input id="shade-range" type="range" min="0" max="80" value="38"></div>
-    <div class="setting">
-      <label for="background-url">Background image or video URL</label>
-      <div class="setting-row"><input id="background-url" type="url" placeholder="https://example.com/scene.mp4"><button id="background-apply" type="button">Apply</button></div>
-      <small>Use a direct image or .mp4/.webm link. A local upload stays in this browser.</small>
-    </div>
-    <div class="setting"><label for="background-file">Upload a background</label><input id="background-file" type="file" accept="image/*,video/mp4,video/webm"></div>
-    <div class="setting">
-      <label for="audio-url">Ambient audio URL</label>
-      <div class="setting-row"><input id="audio-url" type="url" placeholder="https://example.com/rain.mp3"><button id="audio-apply" type="button">Save</button></div>
-      <small>Audio starts only after you press Sound.</small>
-    </div>
-    <div class="setting"><label for="audio-volume">Ambient volume <span id="audio-volume-value">35%</span></label><input id="audio-volume" type="range" min="0" max="100" value="35"></div>
-    <div class="setting"><label><span>Daily verse</span><input id="verse-visible" type="checkbox" checked></label></div>
-    <div class="setting"><button class="quiet-button" id="reset-settings" type="button">Reset appearance</button></div>
+  <aside class="settings" id="settings" aria-label="Sound settings" aria-hidden="true">
+    <div class="panel-heading"><h2>Sound settings</h2><button class="close-button" id="settings-close" type="button" aria-label="Close sound settings">×</button></div>
+    <p class="sound-status" id="sound-status">Choose a sound to build your soundscape. Audio begins after you select an option.</p>
+    <div class="setting sound-option"><label for="birds-enabled">Soft bird calls</label><input id="birds-enabled" type="checkbox"><input id="birds-volume" type="range" min="0" max="100" value="28" aria-label="Bird call volume"></div>
+    <div class="setting sound-option"><label for="crickets-enabled">Crickets</label><input id="crickets-enabled" type="checkbox"><input id="crickets-volume" type="range" min="0" max="100" value="25" aria-label="Crickets volume"></div>
+    <div class="setting sound-option"><label for="wind-enabled">Wind</label><input id="wind-enabled" type="checkbox"><input id="wind-volume" type="range" min="0" max="100" value="30" aria-label="Wind volume"></div>
+    <div class="setting sound-option"><label for="jazz-enabled">Relaxed Sense Jazz</label><input id="jazz-enabled" type="checkbox"><input id="jazz-volume" type="range" min="0" max="100" value="35" aria-label="Jazz volume"></div>
+    <p class="setting"><small>Bird calls, crickets, and wind are generated in your browser. Jazz streams from FIP Jazz and needs an internet connection.</small></p>
   </aside>
-  <aside class="music-dock" id="music-dock" aria-label="Music player">
-    <button class="music-toggle" id="music-toggle" type="button" aria-expanded="false" aria-label="Expand music player">
-      <span class="disc" id="disc">◉</span><span class="music-label">Your music</span>
-    </button>
-    <div class="music-content">
-      <div class="music-head"><h2>Your music</h2><button id="clear-tracks" type="button">Clear library</button></div>
-      <div class="now-playing"><strong id="track-title">Nothing playing</strong><span id="track-subtitle">Import an audio ZIP to begin</span></div>
-      <div class="music-controls">
-        <button id="previous-track" type="button" aria-label="Previous track">‹</button>
-        <button id="play-track" type="button" aria-label="Play or pause music">▶</button>
-        <button id="next-track" type="button" aria-label="Next track">›</button>
-        <input id="music-volume" type="range" min="0" max="100" value="55" aria-label="Music volume">
-      </div>
-      <div class="track-list" id="track-list"></div>
-      <div class="music-upload">
-        <label for="music-zip">＋ Add songs from ZIP</label><input id="music-zip" type="file" accept=".zip,application/zip">
-        <p class="music-message" id="music-message">ZIPs are unpacked on your device. Audio files are kept in this browser.</p>
-      </div>
-    </div>
-  </aside>
-  <audio id="ambient-audio" loop></audio>
-  <audio id="music-audio"></audio>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin="anonymous"></script>
+  <audio id="jazz-audio" loop preload="none"></audio>
   <script>
-    const verses = [
-      { text: "Be still, and know that I am God.", ref: "Psalm 46:10 · KJV" },
-      { text: "The Lord is my shepherd; I shall not want.", ref: "Psalm 23:1 · KJV" },
-      { text: "I can do all things through Christ which strengtheneth me.", ref: "Philippians 4:13 · KJV" },
-      { text: "For we walk by faith, not by sight.", ref: "2 Corinthians 5:7 · KJV" },
-      { text: "The peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.", ref: "Philippians 4:7 · KJV" },
-      { text: "Let all that you do be done in love.", ref: "1 Corinthians 16:14 · ESV" },
-      { text: "Cast all your anxiety on him because he cares for you.", ref: "1 Peter 5:7 · NIV" },
-      { text: "The Lord is good to all; he has compassion on all he has made.", ref: "Psalm 145:9 · NIV" },
-      { text: "Trust in the Lord with all your heart and lean not on your own understanding.", ref: "Proverbs 3:5 · NIV" },
-      { text: "In quietness and trust is your strength.", ref: "Isaiah 30:15 · NIV" }
-    ];
     const $ = (selector) => document.querySelector(selector);
-    const dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open("stillpoint-library", 1);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains("media")) db.createObjectStore("media", { keyPath: "id" });
-        if (!db.objectStoreNames.contains("tracks")) db.createObjectStore("tracks", { keyPath: "id" });
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    const dbAction = async (store, mode, action) => {
-      const db = await dbPromise;
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(store, mode);
-        const result = action(tx.objectStore(store));
-        tx.oncomplete = () => resolve(result?.result);
-        tx.onerror = () => reject(tx.error);
-      });
-    };
-    const settings = {
-      font: "Inter", size: 16, accent: "#c6a9ff", shade: 38, backgroundUrl: "",
-      audioUrl: "", audioVolume: 35, verseVisible: true, musicVolume: 55
-    };
+    const soundDefaults = { birds: 28, crickets: 25, wind: 30, jazz: 35 };
+    const soundState = { birds: false, crickets: false, wind: false, jazz: false };
+    const soundVolumes = { ...soundDefaults };
+    const jazzAudio = $("#jazz-audio");
     let mode = "web";
-    let verseIndex = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000) % verses.length;
-    let tracks = [];
-    let currentTrack = -1;
-    let mediaObjectUrl = "";
     let searchSequence = 0;
-    const ambientAudio = $("#ambient-audio");
-    const musicAudio = $("#music-audio");
+    let audioContext;
+    let generatedSounds;
+    let birdTimer;
 
     function safeHttpUrl(value) {
       try {
@@ -273,66 +170,6 @@ const html = String.raw`<!doctype html>
       } catch {
         return "";
       }
-    }
-    function renderVerse(index) {
-      verseIndex = (index + verses.length) % verses.length;
-      $("#verse-text").textContent = "“" + verses[verseIndex].text + "”";
-      $("#verse-ref").textContent = verses[verseIndex].ref;
-    }
-    function loadSettings() {
-      try {
-        const stored = JSON.parse(localStorage.getItem("stillpoint-settings") || "{}");
-        Object.assign(settings, stored);
-      } catch {
-        localStorage.removeItem("stillpoint-settings");
-      }
-      $("#font-choice").value = settings.font;
-      $("#font-size").value = settings.size;
-      $("#font-size-value").textContent = settings.size + "px";
-      $("#accent-color").value = settings.accent;
-      $("#shade-range").value = settings.shade;
-      $("#shade-value").textContent = settings.shade + "%";
-      $("#background-url").value = settings.backgroundUrl || "";
-      $("#audio-url").value = settings.audioUrl || "";
-      $("#audio-volume").value = settings.audioVolume;
-      $("#audio-volume-value").textContent = settings.audioVolume + "%";
-      $("#verse-visible").checked = settings.verseVisible;
-      $("#verse").hidden = !settings.verseVisible;
-      $("#music-volume").value = settings.musicVolume;
-      applySettings();
-    }
-    function persistSettings() {
-      localStorage.setItem("stillpoint-settings", JSON.stringify(settings));
-    }
-    function applySettings() {
-      document.documentElement.style.setProperty("--font-main", '"' + settings.font + '", sans-serif');
-      document.documentElement.style.setProperty("--accent", settings.accent);
-      document.documentElement.style.setProperty("--shade", Number(settings.shade) / 100);
-      document.documentElement.style.fontSize = settings.size + "px";
-      const fontLink = document.querySelector("#dynamic-font");
-      if (fontLink) fontLink.remove();
-      const link = document.createElement("link");
-      link.id = "dynamic-font";
-      link.rel = "stylesheet";
-      link.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(settings.font).replace(/%20/g, "+") + ":wght@400;500;600;700&display=swap";
-      document.head.append(link);
-      ambientAudio.volume = Number(settings.audioVolume) / 100;
-      musicAudio.volume = Number(settings.musicVolume) / 100;
-      ambientAudio.src = safeHttpUrl(settings.audioUrl);
-      if (settings.backgroundUrl) showBackground(settings.backgroundUrl);
-      else if (!mediaObjectUrl) $("#backdrop").replaceChildren();
-    }
-    function showBackground(url) {
-      const safe = safeHttpUrl(url) || (url.startsWith("blob:") ? url : "");
-      if (!safe) return;
-      const host = $("#backdrop");
-      host.replaceChildren();
-      const isVideo = /\.(mp4|webm|mov)(?:$|[?#])/i.test(safe);
-      const media = document.createElement(isVideo ? "video" : "img");
-      media.src = safe;
-      if (isVideo) { media.autoplay = true; media.loop = true; media.muted = true; media.playsInline = true; }
-      media.onerror = () => { host.replaceChildren(); setStatus("The background media could not be loaded. Check the URL and try again."); };
-      host.append(media);
     }
     function setStatus(message, empty = false) {
       const box = document.createElement("div");
@@ -385,7 +222,6 @@ const html = String.raw`<!doctype html>
       $("#search-input").value = trimmed;
       $("#stage").classList.add("has-results");
       $("#welcome").hidden = true;
-      $("#verse").classList.add("searched");
       document.querySelectorAll("[data-mode]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === searchMode)));
       mode = searchMode;
       $("#results").replaceChildren(Object.assign(document.createElement("div"), { className: "searching", textContent: "Searching…" }));
@@ -400,70 +236,6 @@ const html = String.raw`<!doctype html>
         if (sequence === searchSequence) setStatus("Could not reach search. Check your connection and try again.");
       }
     }
-    function openSettings(open) {
-      $("#settings").classList.toggle("open", open);
-      $("#settings").setAttribute("aria-hidden", String(!open));
-      $("#scrim").classList.toggle("open", open);
-    }
-    function updateTrackUI() {
-      const track = tracks[currentTrack];
-      $("#track-title").textContent = track ? track.name : "Nothing playing";
-      $("#track-subtitle").textContent = track ? "Your library" : "Import an audio ZIP to begin";
-      $("#play-track").textContent = !musicAudio.paused && track ? "Ⅱ" : "▶";
-      $("#disc").classList.toggle("playing", !musicAudio.paused && Boolean(track));
-      const list = $("#track-list");
-      list.replaceChildren();
-      for (const [index, item] of tracks.entries()) {
-        const row = document.createElement("div");
-        row.className = "track-row";
-        const play = document.createElement("button");
-        play.className = "track-play";
-        play.type = "button";
-        play.textContent = index === currentTrack && !musicAudio.paused ? "Ⅱ" : "▶";
-        play.setAttribute("aria-label", "Play " + item.name);
-        play.addEventListener("click", () => playTrack(index));
-        const name = document.createElement("span");
-        name.className = "track-name";
-        name.textContent = item.name;
-        const remove = document.createElement("button");
-        remove.className = "track-remove";
-        remove.type = "button";
-        remove.textContent = "×";
-        remove.setAttribute("aria-label", "Remove " + item.name);
-        remove.addEventListener("click", () => removeTrack(item.id));
-        row.append(play, name, remove);
-        list.append(row);
-      }
-    }
-    async function loadTracks() {
-      tracks = await dbAction("tracks", "readonly", (store) => store.getAll()) || [];
-      tracks.sort((a, b) => a.name.localeCompare(b.name));
-      updateTrackUI();
-    }
-    async function playTrack(index) {
-      if (!tracks.length) return;
-      const next = (index + tracks.length) % tracks.length;
-      if (next === currentTrack && !musicAudio.paused) {
-        musicAudio.pause();
-        updateTrackUI();
-        return;
-      }
-      currentTrack = next;
-      const track = tracks[currentTrack];
-      musicAudio.src = URL.createObjectURL(track.blob);
-      try {
-        await musicAudio.play();
-      } catch {
-        $("#music-message").textContent = "This audio file could not be played by your browser.";
-      }
-      updateTrackUI();
-    }
-    async function removeTrack(id) {
-      await dbAction("tracks", "readwrite", (store) => store.delete(id));
-      if (tracks[currentTrack]?.id === id) { musicAudio.pause(); currentTrack = -1; }
-      await loadTracks();
-    }
-
     $("#search-form").addEventListener("submit", (event) => {
       event.preventDefault();
       search($("#search-input").value, mode);
@@ -474,153 +246,222 @@ const html = String.raw`<!doctype html>
       if (query) search(query, mode);
       else document.querySelectorAll("[data-mode]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
     }));
+    function openSettings(open) {
+      $("#settings").classList.toggle("open", open);
+      $("#settings").setAttribute("aria-hidden", String(!open));
+      $("#scrim").classList.toggle("open", open);
+    }
+    function saveSoundSettings() {
+      try {
+        localStorage.setItem("workplace-sound-settings", JSON.stringify(soundVolumes));
+      } catch {
+        $("#sound-status").textContent = "Sound preferences could not be saved in this browser.";
+      }
+    }
+    function restoreSoundSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("workplace-sound-settings") || "{}");
+        for (const name of Object.keys(soundDefaults)) {
+          const value = Number(saved[name]);
+          if (Number.isFinite(value)) soundVolumes[name] = Math.max(0, Math.min(100, value));
+          $("#" + name + "-volume").value = soundVolumes[name];
+        }
+      } catch {
+        $("#sound-status").textContent = "Saved sound settings could not be read; using the defaults.";
+      }
+    }
+    function createSoundscape() {
+      const AudioContextConstructor = window.AudioContext;
+      if (!AudioContextConstructor) throw new Error("Web Audio is not supported in this browser.");
+      audioContext = new AudioContextConstructor();
+      const buffer = audioContext.createBuffer(1, audioContext.sampleRate * 2, audioContext.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let index = 0; index < samples.length; index += 1) samples[index] = Math.random() * 2 - 1;
+      function makeNoise(filterType, frequency) {
+        const source = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+        source.buffer = buffer;
+        source.loop = true;
+        filter.type = filterType;
+        filter.frequency.value = frequency;
+        source.connect(filter).connect(gain).connect(audioContext.destination);
+        source.start();
+        return gain;
+      }
+      const wind = makeNoise("lowpass", 320);
+      const cricket = audioContext.createOscillator();
+      const cricketGain = audioContext.createGain();
+      const cricketPulse = audioContext.createOscillator();
+      const pulseDepth = audioContext.createGain();
+      const cricketVolume = audioContext.createGain();
+      const birdVolume = audioContext.createGain();
+      cricket.type = "sine";
+      cricket.frequency.value = 4700;
+      cricketGain.gain.value = 0.04;
+      cricketPulse.type = "square";
+      cricketPulse.frequency.value = 5;
+      pulseDepth.gain.value = 0.04;
+      cricket.connect(cricketGain).connect(cricketVolume).connect(audioContext.destination);
+      cricketPulse.connect(pulseDepth).connect(cricketGain.gain);
+      cricket.start();
+      cricketPulse.start();
+      generatedSounds = { wind, crickets: cricketVolume, birds: birdVolume };
+      applySoundVolumes();
+    }
+    function applySoundVolumes() {
+      jazzAudio.volume = soundVolumes.jazz / 100 * 0.7;
+      if (!generatedSounds) return;
+      generatedSounds.crickets.gain.value = soundState.crickets ? soundVolumes.crickets / 100 * 0.4 : 0;
+      generatedSounds.wind.gain.value = soundState.wind ? soundVolumes.wind / 100 * 0.2 : 0;
+      generatedSounds.birds.gain.value = soundState.birds ? soundVolumes.birds / 100 * 0.06 : 0;
+    }
+    function playBirdPhrase() {
+      if (!audioContext || !generatedSounds || !soundState.birds) return;
+      const start = audioContext.currentTime + 0.05;
+      for (let note = 0; note < 3; note += 1) {
+        const begins = start + note * 0.16;
+        const oscillator = audioContext.createOscillator();
+        const envelope = audioContext.createGain();
+        const pitch = 2300 + Math.random() * 900;
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(pitch, begins);
+        oscillator.frequency.exponentialRampToValueAtTime(pitch * 1.28, begins + 0.08);
+        oscillator.frequency.exponentialRampToValueAtTime(pitch * 0.9, begins + 0.2);
+        envelope.gain.setValueAtTime(0.0001, begins);
+        envelope.gain.exponentialRampToValueAtTime(0.35, begins + 0.02);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, begins + 0.22);
+        oscillator.connect(envelope).connect(generatedSounds.birds);
+        oscillator.start(begins);
+        oscillator.stop(begins + 0.23);
+      }
+    }
+    function scheduleBirdPhrase() {
+      if (!soundState.birds) return;
+      playBirdPhrase();
+      birdTimer = window.setTimeout(scheduleBirdPhrase, 2400 + Math.random() * 2200);
+    }
+    async function setSoundEnabled(name, enabled) {
+      soundState[name] = enabled;
+      try {
+        if (name === "jazz") {
+          if (enabled) {
+            jazzAudio.src = "https://icecast.radiofrance.fr/fipjazz-hifi.aac";
+            applySoundVolumes();
+            await jazzAudio.play();
+          } else {
+            jazzAudio.pause();
+          }
+        } else {
+          if (!audioContext) createSoundscape();
+          if (audioContext.state === "suspended") await audioContext.resume();
+          if (name === "birds" && enabled) scheduleBirdPhrase();
+          if (name === "birds" && !enabled) window.clearTimeout(birdTimer);
+          applySoundVolumes();
+        }
+        $("#sound-status").textContent = "Soundscape controls are ready. Mix any sounds you like.";
+      } catch {
+        soundState[name] = false;
+        $("#" + name + "-enabled").checked = false;
+        $("#sound-status").textContent = name === "jazz"
+          ? "Jazz stream is unavailable. Check your internet connection and try again."
+          : "Audio could not start in this browser.";
+      }
+    }
+    function renderBookmarks() {
+      const list = $("#bookmark-list");
+      list.replaceChildren();
+      let bookmarks = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem("workplace-bookmarks") || "[]");
+        if (Array.isArray(saved)) bookmarks = saved.filter((item) => item && typeof item.name === "string" && safeHttpUrl(item.url));
+      } catch {
+        $("#bookmark-feedback").textContent = "Saved bookmarks could not be read from browser storage.";
+      }
+      if (!bookmarks.length) {
+        const empty = document.createElement("p");
+        empty.className = "bookmark-empty";
+        empty.textContent = "Add your favorite sites for quick access.";
+        list.append(empty);
+      }
+      for (const [index, bookmark] of bookmarks.entries()) {
+        const item = document.createElement("div");
+        item.className = "bookmark-item";
+        const link = document.createElement("a");
+        link.className = "bookmark-link";
+        link.href = safeHttpUrl(bookmark.url);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = bookmark.name;
+        const remove = document.createElement("button");
+        remove.className = "bookmark-remove";
+        remove.type = "button";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", "Remove " + bookmark.name);
+        remove.addEventListener("click", () => {
+          bookmarks.splice(index, 1);
+          try {
+            localStorage.setItem("workplace-bookmarks", JSON.stringify(bookmarks));
+            renderBookmarks();
+          } catch {
+            $("#bookmark-feedback").textContent = "Bookmark could not be removed from browser storage.";
+          }
+        });
+        item.append(link, remove);
+        list.append(item);
+      }
+    }
     $("#settings-open").addEventListener("click", () => openSettings(true));
     $("#settings-close").addEventListener("click", () => openSettings(false));
     $("#scrim").addEventListener("click", () => openSettings(false));
-    $("#font-choice").addEventListener("change", (event) => { settings.font = event.target.value; persistSettings(); applySettings(); });
-    $("#font-size").addEventListener("input", (event) => { settings.size = Number(event.target.value); $("#font-size-value").textContent = settings.size + "px"; persistSettings(); applySettings(); });
-    $("#accent-color").addEventListener("input", (event) => { settings.accent = event.target.value; persistSettings(); applySettings(); });
-    $("#shade-range").addEventListener("input", (event) => { settings.shade = Number(event.target.value); $("#shade-value").textContent = settings.shade + "%"; persistSettings(); applySettings(); });
-    $("#background-apply").addEventListener("click", async () => {
-      settings.backgroundUrl = safeHttpUrl($("#background-url").value);
-      if (!settings.backgroundUrl && $("#background-url").value.trim()) return setStatus("Please enter a valid http or https media URL.");
-      await dbAction("media", "readwrite", (store) => store.delete("background"));
-      mediaObjectUrl = "";
-      persistSettings();
-      applySettings();
+    $("#bookmark-add").addEventListener("click", () => {
+      $("#bookmark-form").hidden = !$("#bookmark-form").hidden;
+      if (!$("#bookmark-form").hidden) $("#bookmark-name").focus();
     });
-    $("#background-file").addEventListener("change", async (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-      await dbAction("media", "readwrite", (store) => store.put({ id: "background", name: file.name, blob: file }));
-      settings.backgroundUrl = "";
-      mediaObjectUrl = URL.createObjectURL(file);
-      persistSettings();
-      showBackground(mediaObjectUrl);
-      event.target.value = "";
-    });
-    $("#audio-apply").addEventListener("click", () => {
-      const value = $("#audio-url").value.trim();
-      settings.audioUrl = value ? safeHttpUrl(value) : "";
-      if (value && !settings.audioUrl) return setStatus("Please enter a valid http or https audio URL.");
-      persistSettings();
-      applySettings();
-      $("#ambient-label").textContent = "Sound off";
-    });
-    $("#audio-volume").addEventListener("input", (event) => { settings.audioVolume = Number(event.target.value); $("#audio-volume-value").textContent = settings.audioVolume + "%"; persistSettings(); applySettings(); });
-    $("#verse-visible").addEventListener("change", (event) => { settings.verseVisible = event.target.checked; $("#verse").hidden = !settings.verseVisible; persistSettings(); });
-    $("#reset-settings").addEventListener("click", async () => {
-      localStorage.removeItem("stillpoint-settings");
-      Object.assign(settings, { font: "Inter", size: 16, accent: "#c6a9ff", shade: 38, backgroundUrl: "", audioUrl: "", audioVolume: 35, verseVisible: true });
-      await dbAction("media", "readwrite", (store) => store.delete("background"));
-      mediaObjectUrl = "";
-      loadSettings();
-      $("#backdrop").replaceChildren();
-      ambientAudio.pause();
-      $("#ambient-label").textContent = "Sound off";
-    });
-    $("#ambient-toggle").addEventListener("click", async () => {
-      if (!ambientAudio.src) {
-        $("#ambient-label").textContent = "Set audio in Customize";
+    $("#bookmark-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = $("#bookmark-name").value.trim();
+      const url = safeHttpUrl($("#bookmark-url").value.trim());
+      if (!name || !url) {
+        $("#bookmark-feedback").textContent = "Enter a name and a valid http or https URL.";
         return;
       }
-      if (ambientAudio.paused) {
-        try { await ambientAudio.play(); $("#ambient-label").textContent = "Sound on"; }
-        catch { $("#ambient-label").textContent = "Audio unavailable"; }
-      } else {
-        ambientAudio.pause();
-        $("#ambient-label").textContent = "Sound off";
-      }
-    });
-    $("#verse-new").addEventListener("click", () => {
-      const next = Math.floor(Math.random() * (verses.length - 1));
-      renderVerse(next >= verseIndex ? next + 1 : next);
-    });
-    $("#verse-copy").addEventListener("click", async () => {
-      const text = verses[verseIndex].text + " — " + verses[verseIndex].ref;
-      try { await navigator.clipboard.writeText(text); $("#verse-copy").textContent = "Copied"; setTimeout(() => $("#verse-copy").textContent = "Copy", 1200); }
-      catch { $("#verse-copy").textContent = "Unavailable"; }
-    });
-    $("#music-toggle").addEventListener("click", () => {
-      const open = $("#music-dock").classList.toggle("expanded");
-      $("#music-toggle").setAttribute("aria-expanded", String(open));
-    });
-    $("#play-track").addEventListener("click", () => {
-      if (currentTrack < 0 && tracks.length) playTrack(0);
-      else if (musicAudio.paused) musicAudio.play().then(updateTrackUI).catch(() => { $("#music-message").textContent = "This audio file could not be played."; });
-      else musicAudio.pause();
-      updateTrackUI();
-    });
-    $("#previous-track").addEventListener("click", () => playTrack(currentTrack - 1));
-    $("#next-track").addEventListener("click", () => playTrack(currentTrack + 1));
-    musicAudio.addEventListener("ended", () => playTrack(currentTrack + 1));
-    musicAudio.addEventListener("play", updateTrackUI);
-    musicAudio.addEventListener("pause", updateTrackUI);
-    $("#music-volume").addEventListener("input", (event) => {
-      settings.musicVolume = Number(event.target.value);
-      musicAudio.volume = settings.musicVolume / 100;
-      persistSettings();
-    });
-    $("#music-zip").addEventListener("change", async (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-      const message = $("#music-message");
-      if (!window.JSZip) { message.textContent = "ZIP support could not load. Check your connection and try again."; return; }
-      if (file.size > 100 * 1024 * 1024) { message.textContent = "ZIP files must be 100 MB or smaller."; event.target.value = ""; return; }
-      message.textContent = "Unpacking songs on this device…";
       try {
-        const archive = await JSZip.loadAsync(file);
-        const audioFiles = Object.values(archive.files).filter((entry) => !entry.dir && /\.(mp3|m4a|aac|ogg|opus|wav|flac|webm)$/i.test(entry.name));
-        if (!audioFiles.length) { message.textContent = "No supported audio files were found in that ZIP."; event.target.value = ""; return; }
-        let totalSize = 0;
-        for (const entry of audioFiles) {
-          const blob = await entry.async("blob");
-          totalSize += blob.size;
-          if (totalSize > 200 * 1024 * 1024) throw new Error("Unpacked audio exceeds 200 MB.");
-          const name = entry.name.split("/").pop();
-          const id = crypto.randomUUID();
-          const mime = ({ mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", opus: "audio/ogg", wav: "audio/wav", flac: "audio/flac", webm: "audio/webm" })[name.split(".").pop().toLowerCase()] || "application/octet-stream";
-          await dbAction("tracks", "readwrite", (store) => store.put({ id, name, blob: new Blob([blob], { type: mime }) }));
+        const stored = JSON.parse(localStorage.getItem("workplace-bookmarks") || "[]");
+        const bookmarks = Array.isArray(stored) ? stored : [];
+        if (bookmarks.length >= 50) {
+          $("#bookmark-feedback").textContent = "You can save up to 50 bookmarks.";
+          return;
         }
-        await loadTracks();
-        message.textContent = "Added " + audioFiles.length + (audioFiles.length === 1 ? " song." : " songs.") + " to your library.";
-      } catch (error) {
-        message.textContent = error instanceof Error && error.message === "Unpacked audio exceeds 200 MB."
-          ? error.message
-          : "Could not read that ZIP or save its songs. Check the archive and available browser storage.";
+        bookmarks.push({ name, url });
+        localStorage.setItem("workplace-bookmarks", JSON.stringify(bookmarks));
+        $("#bookmark-form").reset();
+        $("#bookmark-form").hidden = true;
+        $("#bookmark-feedback").textContent = "";
+        renderBookmarks();
+      } catch {
+        $("#bookmark-feedback").textContent = "Bookmark could not be saved in browser storage.";
       }
-      event.target.value = "";
     });
-    $("#clear-tracks").addEventListener("click", async () => {
-      musicAudio.pause();
-      currentTrack = -1;
-      await dbAction("tracks", "readwrite", (store) => store.clear());
-      await loadTracks();
-      $("#music-message").textContent = "Your music library is empty.";
-    });
+    for (const name of Object.keys(soundDefaults)) {
+      $("#" + name + "-enabled").addEventListener("change", (event) => setSoundEnabled(name, event.target.checked));
+      $("#" + name + "-volume").addEventListener("input", (event) => {
+        soundVolumes[name] = Number(event.target.value);
+        saveSoundSettings();
+        applySoundVolumes();
+      });
+    }
     window.addEventListener("popstate", () => {
       const params = new URLSearchParams(location.search);
       if (params.get("q")) search(params.get("q"), params.get("type") === "image" ? "image" : "web", false);
       else { $("#stage").classList.remove("has-results"); $("#welcome").hidden = false; $("#results").replaceChildren(); $("#search-input").value = ""; }
     });
 
-    renderVerse(verseIndex);
-    loadSettings();
-    (async () => {
-      try {
-        const media = await dbAction("media", "readonly", (store) => store.get("background"));
-        if (media?.blob && !settings.backgroundUrl) {
-          mediaObjectUrl = URL.createObjectURL(media.blob);
-          showBackground(mediaObjectUrl);
-        }
-        await loadTracks();
-      } catch {
-        $("#music-message").textContent = "Browser storage is unavailable; music uploads cannot be saved on this device.";
-      }
-      const params = new URLSearchParams(location.search);
-      const query = params.get("q");
-      if (query) search(query, params.get("type") === "image" ? "image" : "web", false);
-    })();
+    restoreSoundSettings();
+    renderBookmarks();
+    const params = new URLSearchParams(location.search);
+    const query = params.get("q");
+    if (query) search(query, params.get("type") === "image" ? "image" : "web", false);
   </script>
 </body>
 </html>`;

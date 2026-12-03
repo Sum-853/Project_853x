@@ -6,7 +6,14 @@ test("serves the search page", async () => {
   const response = await worker.fetch(new Request("https://example.test/"), {});
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type"), /text\/html/);
-  assert.match(await response.text(), /Add songs from ZIP/);
+  const html = await response.text();
+  assert.match(html, /The Workplace/);
+  assert.match(html, /Century Gothic/);
+  assert.match(html, /Bookmarks/);
+  assert.match(html, /Relaxed Sense Jazz/);
+  assert.match(html, /youtube-nocookie\.com\/embed\/SnUBb-FAlCY/);
+  assert.match(html, /Soft bird calls/);
+  assert.doesNotMatch(html, /Daily verse|Customize|Add songs from ZIP|Rain/);
 });
 
 test("serves syntactically valid client-side JavaScript", async () => {

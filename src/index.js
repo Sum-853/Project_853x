@@ -17,27 +17,21 @@ const html = String.raw`<!doctype html>
       background: #11131a;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; overflow-x: hidden; background: #11131a; }
+    body { margin: 0; min-height: 100vh; overflow-x: hidden; background: transparent; }
     button, input, select { font: inherit; }
     button { color: inherit; }
     #backdrop, #shade { position: fixed; inset: 0; pointer-events: none; }
-    #backdrop { z-index: -2; background: linear-gradient(#11131a20, #11131a55), url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2400&q=85"), radial-gradient(ellipse at 50% 30%, #52536b 0, #222431 42%, #11131a 100%); background-size: cover; background-position: center; }
+    #backdrop { z-index: 0; background: linear-gradient(#11131a20, #11131a55), radial-gradient(ellipse at 50% 30%, #52536b 0, #222431 42%, #11131a 100%); background-size: cover; background-position: center; overflow: hidden; }
     #backdrop video, #backdrop img { width: 100%; height: 100%; object-fit: cover; }
     #backdrop iframe { position: absolute; top: 50%; left: 50%; width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); transform: translate(-50%, -50%); border: 0; pointer-events: none; }
-    #shade { z-index: -1; background: rgba(5, 7, 12, var(--shade)); transition: background .2s ease; }
+    #shade { z-index: 1; background: rgba(5, 7, 12, var(--shade)); transition: background .2s ease; }
     .topbar { position: absolute; z-index: 3; top: 22px; left: 28px; right: 28px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 650; letter-spacing: .03em; font-size: .82rem; }
-    .brand-byline { color: #ffffffa6; font-size: .68rem; font-weight: 400; letter-spacing: .05em; }
-    .brand-mark { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: #14131a; background: var(--accent); font-size: 15px; }
     .top-actions { display: flex; gap: 10px; align-items: center; }
     .quiet-button, .icon-button { border: 1px solid #ffffff26; background: #10111770; backdrop-filter: blur(14px); border-radius: 999px; padding: 10px 15px; cursor: pointer; transition: background .2s, border-color .2s; }
     .quiet-button:hover, .icon-button:hover { background: #ffffff20; border-color: #ffffff55; }
     .quiet-button { font-size: .88rem; }
-    .stage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 95px 24px 48px; transition: min-height .3s ease; }
+    .stage { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 95px 24px 48px; transition: min-height .3s ease; }
     .stage.has-results { min-height: auto; justify-content: flex-start; padding-top: 15vh; padding-bottom: 48px; }
-    .welcome { text-align: center; margin-bottom: 26px; }
-    .eyebrow { color: #ffffffa6; font-size: .78rem; text-transform: uppercase; letter-spacing: .2em; margin: 0 0 12px; }
-    h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); font-weight: 450; letter-spacing: -.055em; margin: 0; text-shadow: 0 3px 30px #0005; }
     .search-wrap { width: min(680px, 100%); position: relative; }
     .search-form { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 9px 8px 19px; border: 1px solid #ffffff38; border-radius: 18px; background: #171922a6; box-shadow: 0 18px 70px #0004; backdrop-filter: blur(20px); }
     .search-icon { width: 20px; height: 20px; color: #ffffffa0; flex: 0 0 auto; }
@@ -69,10 +63,7 @@ const html = String.raw`<!doctype html>
     .result-image { width: 112px; max-height: 90px; object-fit: cover; border-radius: 10px; }
     .status { padding: 18px; border-radius: 14px; text-align: center; color: #ffddd8; background: #341f20bd; border: 1px solid #ffaaa344; }
     .empty-status { color: #ffffffcf; background: #151721bd; border-color: #ffffff25; }
-    .mode-tabs { display: flex; justify-content: center; gap: 7px; margin-top: 13px; }
-    .mode-tabs button { border: 1px solid transparent; background: transparent; color: #ffffffa8; font-size: .82rem; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
-    .mode-tabs button[aria-pressed="true"] { border-color: #ffffff33; color: #fff; background: #ffffff19; }
-    .footer-note { position: fixed; bottom: 17px; left: 24px; color: #ffffff79; font-size: .72rem; }
+    .footer-note { position: fixed; z-index: 3; bottom: 17px; left: 24px; color: #ffffff79; font-size: .72rem; }
     .drawer-scrim { position: fixed; z-index: 4; inset: 0; background: #0008; opacity: 0; visibility: hidden; transition: .2s; }
     .drawer-scrim.open { opacity: 1; visibility: visible; }
     .settings { position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: min(390px, 92vw); padding: 28px; overflow-y: auto; transform: translateX(102%); transition: transform .25s ease; background: #171922f2; border-left: 1px solid #ffffff20; backdrop-filter: blur(24px); box-shadow: -20px 0 60px #0005; }
@@ -106,26 +97,17 @@ const html = String.raw`<!doctype html>
   </div>
   <div id="shade" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="The Workplace by sum home"><span class="brand-mark">✳</span><span>The Workplace <span class="brand-byline">(by sum)</span></span></a>
     <div class="top-actions">
       <button class="quiet-button" id="settings-open" type="button">Sound settings</button>
     </div>
   </header>
   <main class="stage" id="stage">
-    <div class="welcome" id="welcome">
-      <p class="eyebrow">A little space to explore</p>
-      <h1>Make room to focus.</h1>
-    </div>
     <div class="search-wrap">
       <form class="search-form" id="search-form">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
         <input class="search-input" id="search-input" name="q" type="search" placeholder="Search the web..." autocomplete="off" aria-label="Search">
         <button class="search-submit" type="submit">Search</button>
       </form>
-      <nav class="mode-tabs" aria-label="Search type">
-        <button type="button" data-mode="web" aria-pressed="true">Web</button>
-        <button type="button" data-mode="image" aria-pressed="false">Images</button>
-      </nav>
       <section class="bookmarks" aria-label="Bookmarks">
         <div class="bookmark-heading"><span>Bookmarks</span><button class="bookmark-add" id="bookmark-add" type="button">＋ Add bookmark</button></div>
         <div class="bookmark-list" id="bookmark-list"></div>
@@ -221,8 +203,6 @@ const html = String.raw`<!doctype html>
       const sequence = ++searchSequence;
       $("#search-input").value = trimmed;
       $("#stage").classList.add("has-results");
-      $("#welcome").hidden = true;
-      document.querySelectorAll("[data-mode]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === searchMode)));
       mode = searchMode;
       $("#results").replaceChildren(Object.assign(document.createElement("div"), { className: "searching", textContent: "Searching…" }));
       if (updateUrl) history.pushState({ q: trimmed, mode: searchMode }, "", "/?q=" + encodeURIComponent(trimmed) + "&type=" + searchMode);
@@ -240,12 +220,6 @@ const html = String.raw`<!doctype html>
       event.preventDefault();
       search($("#search-input").value, mode);
     });
-    document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => {
-      mode = button.dataset.mode;
-      const query = $("#search-input").value.trim();
-      if (query) search(query, mode);
-      else document.querySelectorAll("[data-mode]").forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
-    }));
     function openSettings(open) {
       $("#settings").classList.toggle("open", open);
       $("#settings").setAttribute("aria-hidden", String(!open));
@@ -454,7 +428,7 @@ const html = String.raw`<!doctype html>
     window.addEventListener("popstate", () => {
       const params = new URLSearchParams(location.search);
       if (params.get("q")) search(params.get("q"), params.get("type") === "image" ? "image" : "web", false);
-      else { $("#stage").classList.remove("has-results"); $("#welcome").hidden = false; $("#results").replaceChildren(); $("#search-input").value = ""; }
+      else { $("#stage").classList.remove("has-results"); $("#results").replaceChildren(); $("#search-input").value = ""; }
     });
 
     restoreSoundSettings();

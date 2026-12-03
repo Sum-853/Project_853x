@@ -2,8 +2,8 @@
 
 A focused search start page hosted on Cloudflare Workers. It supports Google
 Custom Search web/image results, personal bookmarks, a looping YouTube video
-background, browser-generated bird calls, cricket, and wind sounds, plus a FIP
-Jazz stream. The page uses Century Gothic
+background, browser-generated bird calls, cricket, and wind sounds, plus a
+YouTube music player. The page uses Century Gothic
 when available on the device.
 
 ## Run locally
@@ -32,5 +32,5 @@ search engine URL to use it from the address bar.
 
 Add and remove bookmarks below the search bar; they are saved in the current
 browser. Open **Sound settings** to mix soft bird calls, crickets, wind, and the
-Relaxed Sense Jazz stream. Ambient sounds are generated locally; FIP Jazz
-playback requires an internet connection.
+Relaxed Scene by James C. from YouTube. Ambient sounds are generated locally;
+YouTube playback requires an internet connection.

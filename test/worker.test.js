@@ -10,10 +10,11 @@ test("serves the search page", async () => {
   assert.match(html, /The Workplace/);
   assert.match(html, /Century Gothic/);
   assert.match(html, /Bookmarks/);
-  assert.match(html, /Relaxed Sense Jazz/);
+  assert.match(html, /Relaxed Scene — James C\./);
+  assert.match(html, /youtube-nocookie\.com\/embed\/DmLRQryHkVA/);
   assert.match(html, /youtube-nocookie\.com\/embed\/SnUBb-FAlCY/);
   assert.match(html, /Soft bird calls/);
-  assert.doesNotMatch(html, /Open background video on YouTube/);
+  assert.doesNotMatch(html, /Open background video on YouTube|FIP Jazz|Relaxed Sense Jazz/);
   assert.doesNotMatch(html, /Daily verse|Customize|Add songs from ZIP|Rain|A little space to explore|brand-mark/);
   assert.doesNotMatch(html, /Make room to focus|>Web<|>Images</);
 });

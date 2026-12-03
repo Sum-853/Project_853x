@@ -79,6 +79,8 @@ const html = String.raw`<!doctype html>
     .sound-option input[type="checkbox"] { accent-color: var(--accent); }
     .sound-option input[type="range"] { grid-column: 1 / -1; }
     .sound-status { color: #ffffff9f; font-size: .74rem; line-height: 1.5; margin: 0; }
+    .youtube-audio-player { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 12px; border: 0; border-radius: 12px; }
+    .youtube-audio-player[hidden] { display: none; }
     .searching { text-align: center; color: #ffffffbb; padding: 16px; }
     @media (max-width: 600px) {
       .topbar { top: 16px; left: 16px; right: 16px; }
@@ -126,16 +128,16 @@ const html = String.raw`<!doctype html>
     <div class="setting sound-option"><label for="birds-enabled">Soft bird calls</label><input id="birds-enabled" type="checkbox"><input id="birds-volume" type="range" min="0" max="100" value="28" aria-label="Bird call volume"></div>
     <div class="setting sound-option"><label for="crickets-enabled">Crickets</label><input id="crickets-enabled" type="checkbox"><input id="crickets-volume" type="range" min="0" max="100" value="25" aria-label="Crickets volume"></div>
     <div class="setting sound-option"><label for="wind-enabled">Wind</label><input id="wind-enabled" type="checkbox"><input id="wind-volume" type="range" min="0" max="100" value="30" aria-label="Wind volume"></div>
-    <div class="setting sound-option"><label for="jazz-enabled">Relaxed Sense Jazz</label><input id="jazz-enabled" type="checkbox"><input id="jazz-volume" type="range" min="0" max="100" value="35" aria-label="Jazz volume"></div>
-    <p class="setting"><small>Bird calls, crickets, and wind are generated in your browser. Jazz streams from FIP Jazz and needs an internet connection.</small></p>
+    <div class="setting sound-option"><label for="jazz-enabled">Relaxed Scene — James C.</label><input id="jazz-enabled" type="checkbox"><input id="jazz-volume" type="range" min="0" max="100" value="35" aria-label="Relaxed Scene volume"></div>
+    <div id="jazz-player"></div>
+    <p class="setting"><small>Bird calls, crickets, and wind are generated in your browser. Relaxed Scene plays from YouTube.</small></p>
   </aside>
-  <audio id="jazz-audio" loop preload="none"></audio>
   <script>
     const $ = (selector) => document.querySelector(selector);
     const soundDefaults = { birds: 28, crickets: 25, wind: 30, jazz: 35 };
     const soundState = { birds: false, crickets: false, wind: false, jazz: false };
     const soundVolumes = { ...soundDefaults };
-    const jazzAudio = $("#jazz-audio");
+    const jazzPlayer = $("#jazz-player");
     let mode = "web";
     let searchSequence = 0;
     let audioContext;
@@ -281,7 +283,14 @@ const html = String.raw`<!doctype html>
       applySoundVolumes();
     }
     function applySoundVolumes() {
-      jazzAudio.volume = soundVolumes.jazz / 100 * 0.7;
+      const frame = jazzPlayer.querySelector("iframe");
+      if (frame?.contentWindow) {
+        frame.contentWindow.postMessage(JSON.stringify({
+          event: "command",
+          func: "setVolume",
+          args: [Math.round(soundVolumes.jazz * 0.7)]
+        }), "https://www.youtube-nocookie.com");
+      }
       if (!generatedSounds) return;
       generatedSounds.crickets.gain.value = soundState.crickets ? soundVolumes.crickets / 100 * 0.4 : 0;
       generatedSounds.wind.gain.value = soundState.wind ? soundVolumes.wind / 100 * 0.2 : 0;
@@ -317,11 +326,17 @@ const html = String.raw`<!doctype html>
       try {
         if (name === "jazz") {
           if (enabled) {
-            jazzAudio.src = "https://icecast.radiofrance.fr/fipjazz-hifi.aac";
+            const frame = document.createElement("iframe");
+            frame.className = "youtube-audio-player";
+            frame.title = "Relaxed Scene by James C. YouTube player";
+            frame.allow = "autoplay; encrypted-media; picture-in-picture";
+            frame.referrerPolicy = "strict-origin-when-cross-origin";
+            frame.src = "https://www.youtube-nocookie.com/embed/DmLRQryHkVA?autoplay=1&controls=1&enablejsapi=1&loop=1&playlist=DmLRQryHkVA&playsinline=1&rel=0&origin=" + encodeURIComponent(location.origin);
+            frame.addEventListener("load", applySoundVolumes, { once: true });
+            jazzPlayer.replaceChildren(frame);
             applySoundVolumes();
-            await jazzAudio.play();
           } else {
-            jazzAudio.pause();
+            jazzPlayer.replaceChildren();
           }
         } else {
           if (!audioContext) createSoundscape();
@@ -330,7 +345,9 @@ const html = String.raw`<!doctype html>
           if (name === "birds" && !enabled) window.clearTimeout(birdTimer);
           applySoundVolumes();
         }
-        $("#sound-status").textContent = "Soundscape controls are ready. Mix any sounds you like.";
+        $("#sound-status").textContent = name === "jazz" && enabled
+          ? "Relaxed Scene by James C. is playing from YouTube."
+          : "Soundscape controls are ready. Mix any sounds you like.";
       } catch {
         soundState[name] = false;
         $("#" + name + "-enabled").checked = false;

@@ -63,7 +63,6 @@ const html = String.raw`<!doctype html>
     .result-image { width: 112px; max-height: 90px; object-fit: cover; border-radius: 10px; }
     .status { padding: 18px; border-radius: 14px; text-align: center; color: #ffddd8; background: #341f20bd; border: 1px solid #ffaaa344; }
     .empty-status { color: #ffffffcf; background: #151721bd; border-color: #ffffff25; }
-    .footer-note { position: fixed; z-index: 3; bottom: 17px; left: 24px; color: #ffffff79; font-size: .72rem; }
     .drawer-scrim { position: fixed; z-index: 4; inset: 0; background: #0008; opacity: 0; visibility: hidden; transition: .2s; }
     .drawer-scrim.open { opacity: 1; visibility: visible; }
     .settings { position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: min(390px, 92vw); padding: 28px; overflow-y: auto; transform: translateX(102%); transition: transform .25s ease; background: #171922f2; border-left: 1px solid #ffffff20; backdrop-filter: blur(24px); box-shadow: -20px 0 60px #0005; }
@@ -87,7 +86,6 @@ const html = String.raw`<!doctype html>
       .stage.has-results { padding-top: 13vh; }
       .result-card { padding: 15px; }
       .result-image { width: 78px; }
-      .footer-note { display: none; }
     }
   </style>
 </head>
@@ -121,7 +119,6 @@ const html = String.raw`<!doctype html>
     </div>
     <section class="results" id="results" aria-live="polite"></section>
   </main>
-  <div class="footer-note"><a href="https://www.youtube.com/watch?v=SnUBb-FAlCY" target="_blank" rel="noopener noreferrer">Open background video on YouTube</a></div>
   <div class="drawer-scrim" id="scrim"></div>
   <aside class="settings" id="settings" aria-label="Sound settings" aria-hidden="true">
     <div class="panel-heading"><h2>Sound settings</h2><button class="close-button" id="settings-close" type="button" aria-label="Close sound settings">×</button></div>

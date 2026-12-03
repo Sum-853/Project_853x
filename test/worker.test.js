@@ -13,6 +13,7 @@ test("serves the search page", async () => {
   assert.match(html, /Relaxed Sense Jazz/);
   assert.match(html, /youtube-nocookie\.com\/embed\/SnUBb-FAlCY/);
   assert.match(html, /Soft bird calls/);
+  assert.doesNotMatch(html, /Open background video on YouTube/);
   assert.doesNotMatch(html, /Daily verse|Customize|Add songs from ZIP|Rain|A little space to explore|brand-mark/);
   assert.doesNotMatch(html, /Make room to focus|>Web<|>Images</);
 });

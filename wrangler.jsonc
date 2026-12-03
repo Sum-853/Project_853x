@@ -1,0 +1,6 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "project-853x",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-03"
+}

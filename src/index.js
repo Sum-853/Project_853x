@@ -93,7 +93,7 @@ const html = String.raw`<!doctype html>
 </head>
 <body>
   <div id="backdrop" aria-hidden="true">
-    <iframe src="https://www.youtube-nocookie.com/embed/SnUBb-FAlCY?autoplay=1&amp;mute=1&amp;controls=0&amp;loop=1&amp;playlist=SnUBb-FAlCY&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="Background video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>
+    <iframe src="https://www.youtube-nocookie.com/embed/SnUBb-FAlCY?autoplay=1&amp;mute=1&amp;controls=0&amp;disablekb=1&amp;enablejsapi=1&amp;fs=0&amp;iv_load_policy=3&amp;loop=1&amp;playlist=SnUBb-FAlCY&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="" aria-hidden="true" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>
   </div>
   <div id="shade" aria-hidden="true"></div>
   <header class="topbar">
@@ -128,14 +128,15 @@ const html = String.raw`<!doctype html>
     <div class="setting sound-option"><label for="birds-enabled">Soft bird calls</label><input id="birds-enabled" type="checkbox"><input id="birds-volume" type="range" min="0" max="100" value="28" aria-label="Bird call volume"></div>
     <div class="setting sound-option"><label for="crickets-enabled">Crickets</label><input id="crickets-enabled" type="checkbox"><input id="crickets-volume" type="range" min="0" max="100" value="25" aria-label="Crickets volume"></div>
     <div class="setting sound-option"><label for="wind-enabled">Wind</label><input id="wind-enabled" type="checkbox"><input id="wind-volume" type="range" min="0" max="100" value="30" aria-label="Wind volume"></div>
+    <div class="setting sound-option"><label for="video-enabled">Background video audio</label><input id="video-enabled" type="checkbox"><input id="video-volume" type="range" min="0" max="100" value="35" aria-label="Background video volume"></div>
     <div class="setting sound-option"><label for="jazz-enabled">Relaxed Scene — James C.</label><input id="jazz-enabled" type="checkbox"><input id="jazz-volume" type="range" min="0" max="100" value="35" aria-label="Relaxed Scene volume"></div>
     <div id="jazz-player"></div>
     <p class="setting"><small>Bird calls, crickets, and wind are generated in your browser. Relaxed Scene plays from YouTube.</small></p>
   </aside>
   <script>
     const $ = (selector) => document.querySelector(selector);
-    const soundDefaults = { birds: 28, crickets: 25, wind: 30, jazz: 35 };
-    const soundState = { birds: false, crickets: false, wind: false, jazz: false };
+    const soundDefaults = { birds: 28, crickets: 25, wind: 30, video: 35, jazz: 35 };
+    const soundState = { birds: false, crickets: false, wind: false, video: false, jazz: false };
     const soundVolumes = { ...soundDefaults };
     const jazzPlayer = $("#jazz-player");
     let mode = "web";
@@ -271,10 +272,10 @@ const html = String.raw`<!doctype html>
       const birdVolume = audioContext.createGain();
       cricket.type = "sine";
       cricket.frequency.value = 4700;
-      cricketGain.gain.value = 0.04;
+      cricketGain.gain.value = 0.16;
       cricketPulse.type = "square";
       cricketPulse.frequency.value = 5;
-      pulseDepth.gain.value = 0.04;
+      pulseDepth.gain.value = 0.12;
       cricket.connect(cricketGain).connect(cricketVolume).connect(audioContext.destination);
       cricketPulse.connect(pulseDepth).connect(cricketGain.gain);
       cricket.start();
@@ -291,11 +292,25 @@ const html = String.raw`<!doctype html>
           args: [Math.round(soundVolumes.jazz * 0.7)]
         }), "https://www.youtube-nocookie.com");
       }
+      const backgroundFrame = $("#backdrop iframe");
+      if (backgroundFrame?.contentWindow) {
+        backgroundFrame.contentWindow.postMessage(JSON.stringify({
+          event: "command",
+          func: soundState.video ? "unMute" : "mute",
+          args: []
+        }), "https://www.youtube-nocookie.com");
+        backgroundFrame.contentWindow.postMessage(JSON.stringify({
+          event: "command",
+          func: "setVolume",
+          args: [soundVolumes.video]
+        }), "https://www.youtube-nocookie.com");
+      }
       if (!generatedSounds) return;
-      generatedSounds.crickets.gain.value = soundState.crickets ? soundVolumes.crickets / 100 * 0.4 : 0;
+      generatedSounds.crickets.gain.value = soundState.crickets ? soundVolumes.crickets / 100 * 0.45 : 0;
       generatedSounds.wind.gain.value = soundState.wind ? soundVolumes.wind / 100 * 0.2 : 0;
-      generatedSounds.birds.gain.value = soundState.birds ? soundVolumes.birds / 100 * 0.06 : 0;
+      generatedSounds.birds.gain.value = soundState.birds ? soundVolumes.birds / 100 * 0.35 : 0;
     }
+    $("#backdrop iframe").addEventListener("load", () => window.setTimeout(applySoundVolumes, 500), { once: true });
     function playBirdPhrase() {
       if (!audioContext || !generatedSounds || !soundState.birds) return;
       const start = audioContext.currentTime + 0.05;
@@ -332,12 +347,14 @@ const html = String.raw`<!doctype html>
             frame.allow = "autoplay; encrypted-media; picture-in-picture";
             frame.referrerPolicy = "strict-origin-when-cross-origin";
             frame.src = "https://www.youtube-nocookie.com/embed/DmLRQryHkVA?autoplay=1&controls=1&enablejsapi=1&loop=1&playlist=DmLRQryHkVA&playsinline=1&rel=0&origin=" + encodeURIComponent(location.origin);
-            frame.addEventListener("load", applySoundVolumes, { once: true });
+            frame.addEventListener("load", () => window.setTimeout(applySoundVolumes, 250), { once: true });
             jazzPlayer.replaceChildren(frame);
             applySoundVolumes();
           } else {
             jazzPlayer.replaceChildren();
           }
+        } else if (name === "video") {
+          applySoundVolumes();
         } else {
           if (!audioContext) createSoundscape();
           if (audioContext.state === "suspended") await audioContext.resume();
@@ -347,6 +364,8 @@ const html = String.raw`<!doctype html>
         }
         $("#sound-status").textContent = name === "jazz" && enabled
           ? "Relaxed Scene by James C. is playing from YouTube."
+          : name === "video" && enabled
+            ? "Background video audio is on."
           : "Soundscape controls are ready. Mix any sounds you like.";
       } catch {
         soundState[name] = false;

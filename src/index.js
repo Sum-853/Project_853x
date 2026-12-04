@@ -22,8 +22,8 @@ const html = String.raw`<!doctype html>
     button { color: inherit; }
     #backdrop, #shade { position: fixed; inset: 0; pointer-events: none; }
     #backdrop { z-index: 0; background: linear-gradient(#11131a20, #11131a55), radial-gradient(ellipse at 50% 30%, #52536b 0, #222431 42%, #11131a 100%); background-size: cover; background-position: center; overflow: hidden; }
-    #backdrop video, #backdrop img { width: 100%; height: 100%; object-fit: cover; }
-    #backdrop iframe { position: absolute; top: 50%; left: 50%; width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); transform: translate(-50%, -50%); border: 0; pointer-events: none; }
+    #backdrop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
+    #backdrop.is-playing video { opacity: 1; }
     #shade { z-index: 1; background: rgba(5, 7, 12, var(--shade)); transition: background .2s ease; }
     .topbar { position: absolute; z-index: 3; top: 22px; left: 28px; right: 28px; display: flex; justify-content: space-between; align-items: center; }
     .top-actions { display: flex; gap: 10px; align-items: center; }
@@ -93,7 +93,9 @@ const html = String.raw`<!doctype html>
 </head>
 <body>
   <div id="backdrop" aria-hidden="true">
-    <iframe src="https://www.youtube-nocookie.com/embed/SnUBb-FAlCY?autoplay=1&amp;mute=1&amp;controls=0&amp;disablekb=1&amp;enablejsapi=1&amp;fs=0&amp;iv_load_policy=3&amp;loop=1&amp;playlist=SnUBb-FAlCY&amp;playsinline=1&amp;rel=0&amp;modestbranding=1" title="" aria-hidden="true" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>
+    <video id="backdrop-video" autoplay loop playsinline preload="auto">
+      <source src="https://videos.pexels.com/video-files/13446069/13446069-hd_1920_1080_30fps.mp4" type="video/mp4">
+    </video>
   </div>
   <div id="shade" aria-hidden="true"></div>
   <header class="topbar">
@@ -124,26 +126,27 @@ const html = String.raw`<!doctype html>
   <div class="drawer-scrim" id="scrim"></div>
   <aside class="settings" id="settings" aria-label="Sound settings" aria-hidden="true">
     <div class="panel-heading"><h2>Sound settings</h2><button class="close-button" id="settings-close" type="button" aria-label="Close sound settings">×</button></div>
-    <p class="sound-status" id="sound-status">Choose a sound to build your soundscape. Audio begins after you select an option.</p>
+    <p class="sound-status" id="sound-status">Background video sound is on by default. Your browser may require an interaction before it can play.</p>
     <div class="setting sound-option"><label for="birds-enabled">Soft bird calls</label><input id="birds-enabled" type="checkbox"><input id="birds-volume" type="range" min="0" max="100" value="28" aria-label="Bird call volume"></div>
-    <div class="setting sound-option"><label for="crickets-enabled">Crickets</label><input id="crickets-enabled" type="checkbox"><input id="crickets-volume" type="range" min="0" max="100" value="25" aria-label="Crickets volume"></div>
     <div class="setting sound-option"><label for="wind-enabled">Wind</label><input id="wind-enabled" type="checkbox"><input id="wind-volume" type="range" min="0" max="100" value="30" aria-label="Wind volume"></div>
-    <div class="setting sound-option"><label for="video-enabled">Background video audio</label><input id="video-enabled" type="checkbox"><input id="video-volume" type="range" min="0" max="100" value="35" aria-label="Background video volume"></div>
+    <div class="setting sound-option"><label for="video-enabled">Background video audio</label><input id="video-enabled" type="checkbox" checked><input id="video-volume" type="range" min="0" max="100" value="35" aria-label="Background video volume"></div>
     <div class="setting sound-option"><label for="jazz-enabled">Relaxed Scene — James C.</label><input id="jazz-enabled" type="checkbox"><input id="jazz-volume" type="range" min="0" max="100" value="35" aria-label="Relaxed Scene volume"></div>
     <div id="jazz-player"></div>
-    <p class="setting"><small>Bird calls, crickets, and wind are generated in your browser. Relaxed Scene plays from YouTube.</small></p>
+    <p class="setting"><small>Bird calls and wind are generated in your browser. Relaxed Scene plays from YouTube.</small></p>
   </aside>
   <script>
     const $ = (selector) => document.querySelector(selector);
-    const soundDefaults = { birds: 28, crickets: 25, wind: 30, video: 35, jazz: 35 };
-    const soundState = { birds: false, crickets: false, wind: false, video: false, jazz: false };
+    const soundDefaults = { birds: 28, wind: 30, video: 35, jazz: 35 };
+    const soundState = { birds: false, wind: false, video: true, jazz: false };
     const soundVolumes = { ...soundDefaults };
     const jazzPlayer = $("#jazz-player");
+    const backgroundVideo = $("#backdrop-video");
     let mode = "web";
     let searchSequence = 0;
     let audioContext;
     let generatedSounds;
     let birdTimer;
+    let backgroundAudioBlocked = false;
 
     function safeHttpUrl(value) {
       try {
@@ -264,23 +267,8 @@ const html = String.raw`<!doctype html>
         return gain;
       }
       const wind = makeNoise("lowpass", 320);
-      const cricket = audioContext.createOscillator();
-      const cricketGain = audioContext.createGain();
-      const cricketPulse = audioContext.createOscillator();
-      const pulseDepth = audioContext.createGain();
-      const cricketVolume = audioContext.createGain();
       const birdVolume = audioContext.createGain();
-      cricket.type = "sine";
-      cricket.frequency.value = 4700;
-      cricketGain.gain.value = 0.16;
-      cricketPulse.type = "square";
-      cricketPulse.frequency.value = 5;
-      pulseDepth.gain.value = 0.12;
-      cricket.connect(cricketGain).connect(cricketVolume).connect(audioContext.destination);
-      cricketPulse.connect(pulseDepth).connect(cricketGain.gain);
-      cricket.start();
-      cricketPulse.start();
-      generatedSounds = { wind, crickets: cricketVolume, birds: birdVolume };
+      generatedSounds = { wind, birds: birdVolume };
       applySoundVolumes();
     }
     function applySoundVolumes() {
@@ -292,25 +280,48 @@ const html = String.raw`<!doctype html>
           args: [Math.round(soundVolumes.jazz * 0.7)]
         }), "https://www.youtube-nocookie.com");
       }
-      const backgroundFrame = $("#backdrop iframe");
-      if (backgroundFrame?.contentWindow) {
-        backgroundFrame.contentWindow.postMessage(JSON.stringify({
-          event: "command",
-          func: soundState.video ? "unMute" : "mute",
-          args: []
-        }), "https://www.youtube-nocookie.com");
-        backgroundFrame.contentWindow.postMessage(JSON.stringify({
-          event: "command",
-          func: "setVolume",
-          args: [soundVolumes.video]
-        }), "https://www.youtube-nocookie.com");
-      }
+      backgroundVideo.muted = !soundState.video || backgroundAudioBlocked;
+      backgroundVideo.volume = soundVolumes.video / 100;
       if (!generatedSounds) return;
-      generatedSounds.crickets.gain.value = soundState.crickets ? soundVolumes.crickets / 100 * 0.45 : 0;
       generatedSounds.wind.gain.value = soundState.wind ? soundVolumes.wind / 100 * 0.2 : 0;
       generatedSounds.birds.gain.value = soundState.birds ? soundVolumes.birds / 100 * 0.35 : 0;
     }
-    $("#backdrop iframe").addEventListener("load", () => window.setTimeout(applySoundVolumes, 500), { once: true });
+    backgroundVideo.addEventListener("playing", () => $("#backdrop").classList.add("is-playing"));
+    backgroundVideo.addEventListener("waiting", () => $("#backdrop").classList.remove("is-playing"));
+    backgroundVideo.addEventListener("pause", () => $("#backdrop").classList.remove("is-playing"));
+    async function startBackgroundVideo() {
+      applySoundVolumes();
+      try {
+        await backgroundVideo.play();
+      } catch {
+        backgroundAudioBlocked = true;
+        applySoundVolumes();
+        try {
+          await backgroundVideo.play();
+        } catch {
+          $("#sound-status").textContent = "Background video could not load. Check your internet connection.";
+        }
+      }
+    }
+    async function enableBackgroundAudio() {
+      if (!soundState.video || !backgroundAudioBlocked) return;
+      backgroundAudioBlocked = false;
+      applySoundVolumes();
+      try {
+        await backgroundVideo.play();
+        backgroundAudioBlocked = false;
+      } catch {
+        backgroundAudioBlocked = true;
+        applySoundVolumes();
+      }
+    }
+    function resumeBackgroundVideo() {
+      if (!document.hidden) backgroundVideo.play().catch(() => {});
+    }
+    document.addEventListener("pointerdown", enableBackgroundAudio);
+    document.addEventListener("keydown", enableBackgroundAudio);
+    document.addEventListener("visibilitychange", resumeBackgroundVideo);
+    window.addEventListener("focus", resumeBackgroundVideo);
     function playBirdPhrase() {
       if (!audioContext || !generatedSounds || !soundState.birds) return;
       const start = audioContext.currentTime + 0.05;
@@ -354,7 +365,9 @@ const html = String.raw`<!doctype html>
             jazzPlayer.replaceChildren();
           }
         } else if (name === "video") {
+          backgroundAudioBlocked = false;
           applySoundVolumes();
+          if (enabled) await backgroundVideo.play();
         } else {
           if (!audioContext) createSoundscape();
           if (audioContext.state === "suspended") await audioContext.resume();
@@ -465,6 +478,7 @@ const html = String.raw`<!doctype html>
     });
 
     restoreSoundSettings();
+    startBackgroundVideo();
     renderBookmarks();
     const params = new URLSearchParams(location.search);
     const query = params.get("q");

@@ -1,8 +1,8 @@
 # Project_853x
 
 A focused search start page hosted on Cloudflare Workers. It supports Google
-Custom Search web/image results, personal bookmarks, a looping YouTube video
-background, browser-generated bird calls, cricket, and wind sounds, plus a
+Custom Search web/image results, personal bookmarks, a looping Pexels video
+background with sound, browser-generated bird calls and wind sounds, plus a
 YouTube music player. The page uses Century Gothic
 when available on the device.
 
@@ -31,6 +31,8 @@ search engine URL to use it from the address bar.
 ## Bookmarks and sound
 
 Add and remove bookmarks below the search bar; they are saved in the current
-browser. Open **Sound settings** to mix soft bird calls, crickets, wind, and the
-Relaxed Scene by James C. from YouTube. Ambient sounds are generated locally;
-YouTube playback requires an internet connection.
+browser. Open **Sound settings** to mix soft bird calls, wind, and the
+Relaxed Scene by James C. from YouTube. Background video sound is enabled by
+default, though some browsers require a first interaction before audible media
+can start. Ambient sounds are generated locally; YouTube playback requires an
+internet connection.

@@ -12,8 +12,11 @@ test("serves the search page", async () => {
   assert.match(html, /Bookmarks/);
   assert.match(html, /Relaxed Scene — James C\./);
   assert.match(html, /youtube-nocookie\.com\/embed\/DmLRQryHkVA/);
-  assert.match(html, /youtube-nocookie\.com\/embed\/SnUBb-FAlCY/);
+  assert.match(html, /13446069-hd_1920_1080_30fps\.mp4/);
+  assert.match(html, /<video id="backdrop-video"/);
+  assert.match(html, /#backdrop\.is-playing video/);
   assert.match(html, /Soft bird calls/);
+  assert.doesNotMatch(html, /Crickets|crickets|cricket/);
   assert.doesNotMatch(html, /Open background video on YouTube|FIP Jazz|Relaxed Sense Jazz/);
   assert.doesNotMatch(html, /Daily verse|Customize|Add songs from ZIP|Rain|A little space to explore|brand-mark/);
   assert.doesNotMatch(html, /Make room to focus|>Web<|>Images</);
